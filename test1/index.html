@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 맛집 취향 테스트 🍽️</title>
+  <style>
+    :root { --cream:#f5f0e6; --orange:#a98038; --tomato:#7b2434; --choco:#292328; --mint:#d9c9a5; --card:#fffdf8; --cheese:#d6b35c; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; color:var(--choco); font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; background:radial-gradient(circle at 10% 10%,#dfcfad 0 4%,transparent 4.2%),radial-gradient(circle at 90% 12%,#ddd2c2 0 5%,transparent 5.2%),radial-gradient(circle at 82% 78%,#e8dac0 0 5%,transparent 5.2%),var(--cream); }
+    .wrap { width:min(92%,760px); margin:auto; padding:42px 0 55px; }
+    .hero, .card, .result { background:rgba(255,253,248,.97); border:1px solid #cbb37a; border-radius:10px; box-shadow:0 8px 0 #d7c5a1, 0 18px 30px rgba(45,31,25,.15); }
+    .hero { text-align:center; padding:35px 25px; margin-bottom:28px; }
+    .mascot { font-size:62px; line-height:1; filter:drop-shadow(0 4px 0 #d7c390); }
+    h1,h2,h3 { font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; font-weight:800; }
+    h1 { font-size:clamp(2rem,7vw,3.5rem); margin:14px 0 8px; color:var(--tomato); letter-spacing:.08em; }
+    .subtitle { margin:0; font-size:1.05rem; color:#665d59; }
+    .subtitle::after { content:'  당신만의 완벽한 한 끼를 찾아드립니다.'; color:#80653a; font-weight:bold; }
+    .start, .next, .restart { border:0; border-radius:4px; padding:15px 29px; background:var(--tomato); color:#fff; font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif; font-weight:800; font-size:1.18rem; cursor:pointer; box-shadow:0 5px 0 #531522; transition:.15s transform,.15s box-shadow; }
+    button:hover { transform:translateY(-2px); }
+    button:active { transform:translateY(3px); box-shadow:none; }
+    .start { margin-top:23px; }
+    .test { display:none; }
+    .progress-text { display:flex; justify-content:space-between; align-items:center; margin:0 8px 10px; font-size:.92rem; }
+    .bar { height:8px; background:#e9dfca; overflow:hidden; margin-bottom:20px; }
+    .bar > div { height:100%; width:0; background:linear-gradient(90deg,#c9a652,var(--tomato)); transition:width .35s; }
+    .card { padding:31px; }
+    .question-number { display:inline-block; border-radius:2px; padding:5px 11px; background:#eee4d1; color:#6b502d; font-weight:bold; font-size:.85rem; letter-spacing:.08em; }
+    h2 { font-size:clamp(1.45rem,4.5vw,2rem); margin:14px 0 22px; line-height:1.45; }
+    .choices { display:grid; gap:12px; }
+    .choice { width:100%; text-align:left; padding:16px 17px; border:1px solid #dbcdb6; border-radius:4px; background:#fff; color:var(--choco); font:inherit; font-size:1rem; cursor:pointer; transition:.16s; }
+    .choice:hover, .choice.selected { background:#f8f2e8; border-color:#a98038; transform:translateY(-2px); box-shadow:0 4px 0 #decda8; }
+    .choice.selected::before { content:'✓ '; color:var(--tomato); font-weight:bold; }
+    .controls { display:flex; justify-content:space-between; gap:12px; margin-top:24px; }
+    .back { border:0; background:transparent; color:#98705e; font:inherit; cursor:pointer; padding:12px; }
+    .next:disabled { cursor:not-allowed; opacity:.45; transform:none; box-shadow:0 5px 0 #531522; }
+    .result { display:none; padding:32px 27px; text-align:center; }
+    .result .label { color:#ad7853; margin:0; font-size:.95rem; }
+    #resultEmoji { font-size:70px; margin:5px 0; }
+    #resultTitle { font-size:clamp(2rem,6vw,2.8rem); color:var(--tomato); margin:4px 0 15px; }
+    .tag { display:inline-block; margin:3px; padding:7px 11px; border-radius:2px; background:#eee3ca; color:#604b2d; font-size:.88rem; }
+    #resultDescription { line-height:1.8; margin:20px auto; max-width:560px; }
+    .recommend { text-align:left; background:linear-gradient(135deg,#f8f3e9,#eee1c8); border-radius:4px; padding:18px 20px; margin:20px 0; border:1px solid #ceb985; }
+    .recommend h3 { margin:0 0 9px; color:var(--tomato); font-size:1.3rem; }
+    .recommend p { margin:5px 0; line-height:1.7; }
+    .small-note { color:#896d5e; font-size:.84rem; margin-top:17px; }
+    .food { position:fixed; opacity:.16; font-size:31px; z-index:-1; filter:grayscale(.3); }
+    .f1{left:5%;bottom:7%;}.f2{right:6%;bottom:12%;}.f3{left:9%;top:18%;}.f4{right:9%;top:34%;}.f5{left:3%;top:57%;}.f6{right:4%;top:67%;}
+    @media(max-width:480px) {
+      .wrap{padding-top:24px}
+      .hero{padding:27px 17px}
+      .card,.result{padding:22px 17px}
+      .next{padding:14px 20px}
+    }
+  </style>
+</head>
+<body>
+  <span class="food f1">🍷</span><span class="food f2">🥂</span>
+  <span class="food f3">🍽️</span><span class="food f4">✨</span>
+  <span class="food f5">🍾</span><span class="food f6">🕯️</span>
+
+  <main class="wrap">
+    <section class="hero" id="intro">
+      <div class="mascot">🥂</div>
+      <h1>오늘의 맛집 취향 테스트</h1>
+      <p class="subtitle">6개의 선택으로 알아보는 나만의 다이닝 취향</p>
+      <button class="start" id="startBtn">테이블로 안내받기 ✦</button>
+    </section>
+
+    <section class="test" id="test">
+      <div class="progress-text">
+        <span id="progressText">1 / 6</span>
+        <span>맛집 탐험 중 🍴</span>
+      </div>
+      <div class="bar"><div id="progressBar"></div></div>
+
+      <div class="card">
+        <span class="question-number" id="questionNumber">QUESTION 1</span>
+        <h2 id="question"></h2>
+        <div class="choices" id="choices"></div>
+
+        <div class="controls">
+          <button class="back" id="backBtn">← 이전</button>
+          <button class="next" id="nextBtn" disabled>다음 질문 →</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="result" id="result">
+      <p class="label">당신의 오늘 맛집 성향은…</p>
+      <div id="resultEmoji"></div>
+      <h2 id="resultTitle"></h2>
+      <div id="tags"></div>
+      <p id="resultDescription"></p>
+
+      <div class="recommend">
+        <h3>🍽️ 이런 곳으로 떠나보세요</h3>
+        <p id="resultCategory"></p>
+        <p id="resultReason"></p>
+      </div>
+
+      <div class="controls">
+        <button class="back" id="resultBackBtn">← 마지막 질문으로</button>
+        <button class="restart" id="restartBtn">처음부터 다시 하기 🔄</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const questions = [
+      { q:'친구와 약속을 잡을 때, 가장 먼저 보는 것은?', a:[['사진이 예쁘고 분위기 좋은 인테리어','date'],['메뉴 가격과 푸짐한 양','value'],['리뷰의 맛 평가와 재료 원산지','gourmet'],['처음 보는 이색 메뉴','adventure']] },
+      { q:'주말 저녁, 당신의 이상적인 식사 장소는?', a:[['조명 은은한 파스타·와인 바','date'],['푸짐한 한상차림의 동네 맛집','value'],['예약이 필요한 오마카세·코스 요리','gourmet'],['세계 각국의 낯선 음식을 파는 곳','adventure']] },
+      { q:'맛집 후기를 읽을 때 눈길이 가는 문장은?', a:[['“특별한 날 방문하기 좋아요!”','date'],['“이 가격에 이 양이라니, 재방문 각!”','value'],['“육수와 면의 완성도가 놀라워요.”','gourmet'],['“평소 못 먹어본 조합이라 신기해요.”','adventure']] },
+      { q:'메뉴판 앞에서 당신의 선택은?', a:[['시그니처와 예쁜 플레이팅 메뉴','date'],['가장 든든한 세트 메뉴','value'],['셰프 추천과 제철 재료 메뉴','gourmet'],['이름부터 궁금한 신메뉴','adventure']] },
+      { q:'맛집을 찾는 당신만의 방법은?', a:[['SNS 저장 목록에서 감성 카페를 고른다','date'],['동네 주민 추천과 할인 정보를 찾는다','value'],['오랜 전통과 전문가 리뷰를 꼼꼼히 본다','gourmet'],['새로 생긴 가게·해외 음식 키워드를 검색한다','adventure']] },
+      { q:'식사를 마친 뒤 가장 뿌듯한 순간은?', a:[['멋진 사진과 추억을 남겼을 때','date'],['적은 비용으로 배부르게 먹었을 때','value'],['“진짜 잘 먹었다”는 깊은 여운이 남을 때','gourmet'],['새로운 맛의 세계를 하나 알게 됐을 때','adventure']] }
+    ];
+
+    const results = {
+      date: {
+        emoji:'🌷', title:'분위기 데이트형',
+        tags:['#감성충전','#사진맛집','#특별한한끼'],
+        description:'맛은 기본, 공간이 주는 설렘까지 챙기는 당신! 함께하는 사람과 기분 좋은 시간을 만들 수 있는 곳에서 행복을 느껴요.',
+        category:'추천 카테고리: 감성 브런치 카페 · 루프톱 레스토랑 · 파스타/와인 바',
+        reason:'예쁜 공간과 정성스러운 플레이팅이 식사를 하나의 추억으로 만들어 줄 거예요.'
+      },
+      value: {
+        emoji:'🐷', title:'가성비 탐험형',
+        tags:['#든든한한끼','#숨은동네맛집','#알뜰미식'],
+        description:'맛·양·가격의 균형을 정확히 아는 현명한 미식가예요. 소박해도 만족도 높은 한 끼를 찾아내는 레이더가 뛰어납니다.',
+        category:'추천 카테고리: 시장 맛집 · 기사식당 · 푸짐한 국밥/분식 · 무한리필',
+        reason:'부담 없이 든든하고, “여긴 또 와야지!”라는 말이 절로 나오는 곳이 잘 맞아요.'
+      },
+      gourmet: {
+        emoji:'👑', title:'찐맛집 미식가형',
+        tags:['#맛의깊이','#재료집중','#정통파'],
+        description:'한 입 속 재료와 조리법의 차이를 알아채는 섬세한 입맛의 소유자! 맛있는 이유가 분명한 식당에서 가장 큰 만족을 느껴요.',
+        category:'추천 카테고리: 노포 · 제철 요리집 · 오마카세 · 수제 면/빵 전문점',
+        reason:'시간을 들여 다듬은 맛과 좋은 재료를 내세우는 곳에서 미식의 여운을 만끽해 보세요.'
+      },
+      adventure: {
+        emoji:'🚀', title:'새로운 메뉴 도전형',
+        tags:['#호기심한입','#신메뉴헌터','#세계음식'],
+        description:'익숙함보다 새로운 설렘을 고르는 용감한 탐험가예요. 낯선 향신료와 예상 밖의 조합도 즐거운 경험으로 바꿉니다.',
+        category:'추천 카테고리: 세계 음식점 · 퓨전 다이닝 · 팝업 레스토랑 · 이색 디저트',
+        reason:'매번 다른 메뉴에 도전해 보세요. 당신에게는 새로운 맛 자체가 가장 맛있는 여행이에요.'
+      }
+    };
+
+    let current = 0;
+    let answers = Array(questions.length).fill(null);
+    const $ = id => document.getElementById(id);
+
+    function render() {
+      const item = questions[current];
+
+      $('questionNumber').textContent = `QUESTION ${current + 1}`;
+      $('question').textContent = item.q;
+      $('progressText').textContent = `${current + 1} / ${questions.length}`;
+      $('progressBar').style.width = `${(current / questions.length) * 100}%`;
+      $('backBtn').style.visibility = current ? 'visible' : 'hidden';
+      $('nextBtn').textContent = current === questions.length - 1 ? '결과 보기 🍰' : '다음 질문 →';
+      $('nextBtn').disabled = answers[current] === null;
+      $('choices').innerHTML = '';
+
+      item.a.forEach(([text, type]) => {
+        const button = document.createElement('button');
+        button.className = 'choice' + (answers[current] === type ? ' selected' : '');
+        button.textContent = text;
+
+        button.onclick = () => {
+          answers[current] = type;
+          render();
+        };
+
+        $('choices').appendChild(button);
+      });
+    }
+
+    function showResult() {
+      const score = { date:0, value:0, gourmet:0, adventure:0 };
+      answers.forEach(type => score[type]++);
+
+      const top = Object.keys(score).sort((a, b) => score[b] - score[a])[0];
+      const result = results[top];
+
+      $('test').style.display = 'none';
+      $('resultEmoji').textContent = result.emoji;
+      $('resultTitle').textContent = result.title;
+      $('tags').innerHTML = result.tags.map(tag => `<span class="tag">${tag}</span>`).join('');
+      $('resultDescription').textContent = result.description;
+      $('resultCategory').textContent = result.category;
+      $('resultReason').textContent = result.reason;
+      $('result').style.display = 'block';
+
+      window.scrollTo({ top:0, behavior:'smooth' });
+    }
+
+    $('startBtn').onclick = () => {
+      $('intro').style.display = 'none';
+      $('test').style.display = 'block';
+      render();
+    };
+
+    $('backBtn').onclick = () => {
+      if (current) {
+        current--;
+        render();
+      }
+    };
+
+    $('nextBtn').onclick = () => {
+      if (current < questions.length - 1) {
+        current++;
+        render();
+      } else {
+        showResult();
+      }
+    };
+
+    $('resultBackBtn').onclick = () => {
+      current = questions.length - 1;
+      $('result').style.display = 'none';
+      $('test').style.display = 'block';
+      render();
+      window.scrollTo({ top:0, behavior:'smooth' });
+    };
+
+    $('restartBtn').onclick = () => {
+      current = 0;
+      answers = Array(questions.length).fill(null);
+      $('result').style.display = 'none';
+      $('intro').style.display = 'block';
+      window.scrollTo({ top:0, behavior:'smooth' });
+    };
+  </script>
+</body>
+</html>
